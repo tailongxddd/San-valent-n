@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Quieres ser mi San Valentín?</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff6f91, #ff9a9e, #fad0c4);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            z-index: 2;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        h1 { color: #ff2e63; font-size: 2.2em; margin-bottom: 10px; }
+        p { font-size: 1.1em; color: #444; line-height: 1.6; }
+
+        .buttons {
+            margin-top: 30px;
+            position: relative;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: absolute;
+            font-weight: bold;
+        }
+
+        #yesBtn {
+            background: #ff2e63;
+            color: white;
+            left: 20%;
+            z-index: 10;
+        }
+
+        #yesBtn:hover { transform: scale(1.2); box-shadow: 0 0 20px rgba(255, 46, 99, 0.5); }
+
+        #noBtn {
+            background: #999;
+            color: white;
+            right: 20%;
+        }
+
+        #success-message {
+            display: none;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .heart-bg {
+            position: absolute;
+            color: rgba(255,255,255,0.4);
+            font-size: 20px;
+            animation: float 6s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<audio id="musica" src="Te Quiero.mp3"></audio>
+
+<div class="card" id="mainCard">
+    <div id="content">
+        <h1>Feliz Día del Cariño 💖</h1>
+        <p>
+            Desde que llegaste a mi vida, los días grises aprendieron a sonreír. 
+            Eres la razón por la que mi corazón late más fuerte.
+            <br><br>
+            Hoy quiero preguntarte algo especial...
+        </p>
+        <h2 style="color:#ff2e63;">¿Quieres ser mi San Valentín? 🌹</h2>
+
+        <div class="buttons">
+            <button id="yesBtn" onclick="aceptar()">Si </button>
+            <button id="noBtn" onmouseover="moverNo()">No </button>
+        </div>
+    </div>
+
+    <div id="success-message">
+        <h1 style="font-size: 3em;"> Te Amo 😍</h1>
+        <p>Gracias por ser mi san valentín amorcito no sabes lo mucho que me has alegrado la vida sin importar que no nos veamos mucho. 🌹✨</p>
+        <p style="font-size: 0.9em; color: #ff2e63;"><b>Eres lo mejor que me ha pasado.</b></p>
+    </div>
+</div>
+
+<script>
+    let intentos = 0;
+
+    function moverNo() {
+        const btn = document.getElementById("noBtn");
+        intentos++;
+        
+        if (intentos >= 5) {
+            btn.style.display = 'none'; 
+        } else {
+            const x = Math.random() * 70;
+            const y = Math.random() * 50;
+            btn.style.right = x + "%";
+            btn.style.top = y + "px";
+        }
+    }
+
+    function aceptar() {
+        // Reproducir la canción
+        const cancion = document.getElementById("musica");
+        // Nota: He puesto una canción de ejemplo arriba, pero para que sea la de Hombres G
+        // asegúrate de tener el archivo mp3 y cambiar la ruta en el 'src' del HTML.
+        cancion.play();
+
+        document.getElementById("content").style.display = "none";
+        document.getElementById("success-message").style.display = "block";
+
+        const duration = 5 * 1000;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+        function randomInRange(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        const interval = setInterval(function() {
+            const timeLeft = animationEnd - Date.now();
+
+            if (timeLeft <= 0) {
+                return clearInterval(interval);
+            }
+
+            const particleCount = 50 * (timeLeft / duration);
+            confetti(Object.assign({}, defaults, { 
+                particleCount, 
+                origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+                colors: ['#ff2e63', '#ff6f91', '#ffffff'],
+                shapes: ['heart'] 
+            }));
+            confetti(Object.assign({}, defaults, { 
+                particleCount, 
+                origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+                colors: ['#ff2e63', '#ff6f91', '#ffffff']
+            }));
+        }, 250);
+    }
+
+    function crearCorazon() {
+        const heart = document.createElement("div");
+        heart.classList.add("heart-bg");
+        heart.innerHTML = "❤";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = (Math.random() * 20 + 10) + "px";
+        heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+        document.body.appendChild(heart);
+
+        setTimeout(() => { heart.remove(); }, 6000);
+    }
+
+    setInterval(crearCorazon, 300);
+</script>
+
+</body>
+</html>
